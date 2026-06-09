@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Helper</title>
+  <style>
+    .hide {
+      display: none;
+    }
+    
+    body {
+      display: flex;
+      gap: 40px;
+      margin: 20px;
+      font-family: Arial, sans-serif;
+    }
+    
+    /* Стили для списка профессий */
+    .professions-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      background-color: aquamarine;
+      width: fit-content;
+    }
+    
+    .professions-list li {
+      display: block;
+      width: fit-content;
+      cursor: pointer;
+      margin: 20px;
+      height: 100px;
+      font-size: 18px;
+    }
+    
+    /* Стили для блока со ссылками */
+    .links-container {
+      background-color: #f5f5f5;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+    }
+    
+    .links-container h2 {
+      margin-top: 0;
+      color: #333;
+    }
+    
+    .links-container ul {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .links-container li {
+      margin: 15px 0;
+    }
+    
+    .links-container a {
+      text-decoration: none;
+      color: #0066cc;
+      font-size: 16px;
+    }
+    
+    .links-container a:hover {
+      text-decoration: underline;
+    }
+    
+    .link-description {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .empty-message {
+      color: #999;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script type="text/babel">
+    // Данные со ссылками для каждой профессии
+    const linksData = {
+      1: { // Программист
+        title: "Полезные ссылки для программиста",
+        links: [
+          { description: "Сайт для публикации проектов", url: "https://github.com", name: "GitHub" },
+          { description: "Задать вопрос другим программистам", url: "https://stackoverflow.com", name: "Stack Overflow" },
+          { description: "Документация по Web", url: "https://developer.mozilla.org", name: "MDN Web Docs" },
+          { description: "Материалы для подготовки к собеседованиям", url: "https://leetcode.com", name: "LeetCode" },
+          { description: "Вакансии для IT-специалистов", url: "https://career.habr.com", name: "Habr Career" },
+          { description: "Обмен кодом", url: "https://gist.github.com", name: "GitHub Gist" },
+          { description: "Роадмапы для разных технологий", url: "https://roadmap.sh", name: "Roadmap.sh" }
+        ]
+      },
+      2: { // Врач (исправлено)
+        title: "Полезные ссылки для врача",
+        links: [
+          { description: "Научные статьи и исследования", url: "https://pubmed.ncbi.nlm.nih.gov", name: "PubMed" },
+          { description: "Новости медицины", url: "https://medscape.com", name: "Medscape" },
+          { description: "Сообщество врачей", url: "https://doctoratwork.ru", name: "Doctor at Work" },
+          { description: "Клинические рекомендации", url: "https://uptodate.com", name: "UpToDate" },
+          { description: "Медицинский справочник", url: "https://msdmanuals.com/ru", name: "MSD Manuals" },
+          { description: "Лекарственные средства", url: "https://vidal.ru", name: "Vidal" },
+          { description: "Медицинские калькуляторы", url: "https://mdcalc.com", name: "MDCalc" }
+        ]
+      },
+      3: { // Архитектор
+        title: "Полезные ссылки для архитектора",
+        links: [
+          { description: "Мировая архитектура", url: "https://archdaily.com", name: "ArchDaily" },
+          { description: "Современный дизайн", url: "https://dezeen.com", name: "Dezeen" },
+          { description: "Проекты архитекторов", url: "https://architizer.com", name: "Architizer" },
+          { description: "Детали и решения", url: "https://detail.de", name: "Detail Magazine" },
+          { description: "Архитектурный журнал", url: "https://architecturaldigest.com", name: "Architectural Digest" },
+          { description: "Чертежи и 3D-модели", url: "https://sketchfab.com", name: "Sketchfab" },
+          { description: "Строительные нормы", url: "https://minstroyrf.gov.ru", name: "Минстрой РФ" }
+        ]
+      },
+      4: { // Строитель
+        title: "Полезные ссылки для строителя",
+        links: [
+          { description: "Строительные технологии", url: "https://construction.com", name: "Construction" },
+          { description: "Материалы и цены", url: "https://stroyka.ru", name: "Стройка" },
+          { description: "Оборудование и инструменты", url: "https://toolbox.by", name: "Toolbox" },
+          { description: "Сметное дело", url: "https://smeta.ru", name: "Смета.ру" },
+          { description: "Безопасность труда", url: "https://eisot.ru", name: "ЕИСОТ" },
+          { description: "Строительные нормы", url: "https://docs.cntd.ru", name: "Техэксперт" },
+          { description: "Проектирование", url: "https://autodesk.ru", name: "Autodesk" }
+        ]
+      },
+      5: { // Маркетолог
+        title: "Полезные ссылки для маркетолога",
+        links: [
+          { description: "Аналитика и SEO", url: "https://semrush.com", name: "SEMrush" },
+          { description: "Обучение маркетингу", url: "https://learndigital.withgoogle.com", name: "Google Digital Garage" },
+          { description: "Новости маркетинга", url: "https://cossa.ru", name: "Cossa" },
+          { description: "Таргетированная реклама", url: "https://targethunter.ru", name: "TargetHunter" },
+          { description: "Блог о маркетинге", url: "https://texterra.ru/blog", name: "Texterra" },
+          { description: "Социальные сети", url: "https://popsters.ru", name: "Popsters" },
+          { description: "Анализ конкурентов", url: "https://similarweb.com", name: "SimilarWeb" }
+        ]
+      }
+    };
+
+    // Компонент со ссылками
+    class LinksPanel extends React.Component {
+      render() {
+        const { selectedProfession } = this.props;
+        const data = linksData[selectedProfession];
+        
+        if (!data) {
+          return (
+            <div className="links-container">
+              <h2>Полезные ссылки</h2>
+              <p className="empty-message">Выберите профессию, чтобы увидеть ссылки</p>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="links-container">
+            <h2>{data.title}</h2>
+            <ul>
+              {data.links.map((link, index) => (
+                <li key={index}>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.name}
+                  </a>
+                  <span className="link-description">{link.description}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+    }
+
+    // Основной компонент приложения
+    class App extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = {
+          selectedProfession: null
+        };
+      }
+      
+      handleProfessionClick = (value) => {
+        this.setState({ selectedProfession: value });
+        console.log('Выбрана профессия:', value);
+      }
+      
+      render() {
+        const professions = [
+          { value: 1, name: "Программист" },
+          { value: 2, name: "Врач" },
+          { value: 3, name: "Архитектор" },
+          { value: 4, name: "Строитель" },
+          { value: 5, name: "Маркетолог" }
+        ];
+        
+        return (
+          <div style={{ display: 'flex', gap: '40px' }}>
+            <ul className="professions-list">
+              {professions.map(prof => (
+                <li 
+                  key={prof.value}
+                  data-value={prof.value}
+                  onClick={() => this.handleProfessionClick(prof.value)}
+                  onMouseOver={itemMouseoverHandler}
+                  onMouseOut={itemMouseoutHandler}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <img 
+                    src="./images/arrow.png" 
+                    className="hide" 
+                    width="32px" 
+                    height="32px"
+                    alt="arrow"
+                  />
+                  {prof.name}
+                </li>
+              ))}
+            </ul>
+            
+            <LinksPanel selectedProfession={this.state.selectedProfession} />
+          </div>
+        );
+      }
+    }
+    
+    // Обработчики для стрелок
+    function itemMouseoutHandler(e) {
+      const img = e.currentTarget.querySelector('img');
+      if (img) img.classList.add('hide');
+    }
+    
+    function itemMouseoverHandler(e) {
+      const img = e.currentTarget.querySelector('img');
+      if (img) img.classList.remove('hide');
+    }
+    
+    // Рендеринг приложения
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>

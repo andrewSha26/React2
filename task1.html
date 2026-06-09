@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Clock Component</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+  </style>
+  <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    class Clock extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = {
+          currentTime: new Date()
+        };
+      }
+
+      componentDidMount() {
+        this.timerID = setInterval(() => {
+          this.setState({ currentTime: new Date() });
+        }, 1000);
+      }
+
+      componentWillUnmount() {
+        clearInterval(this.timerID);
+      }
+
+      getTimeInTimezone() {
+        const { currentTime } = this.state;
+        const { timezone } = this.props;
+        
+        if (timezone === undefined) {
+          return currentTime;
+        }
+        
+        // Локальный часовой пояс пользователя
+        const localUTC = -currentTime.getTimezoneOffset() / 60;
+        
+        // Целевой часовой пояс
+        const targetUTC = timezone;
+        
+        // Разница в часах
+        const diffHours = targetUTC - localUTC;
+        
+        return new Date(currentTime.getTime() + diffHours * 3600000);
+      }
+
+      getFormattedTime() {
+        const { format = 24 } = this.props;
+        const time = this.getTimeInTimezone();
+        
+        let hours = time.getHours();
+        const minutes = time.getMinutes();
+        const seconds = time.getSeconds();
+        
+        const pad = (n) => n.toString().padStart(2, '0');
+        
+        if (format === 12) {
+          const period = hours >= 12 ? 'PM' : 'AM';
+          let hours12 = hours % 12;
+          hours12 = hours12 === 0 ? 12 : hours12;
+          return `${pad(hours12)}:${pad(minutes)}:${pad(seconds)} ${period}`;
+        }
+        
+        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      }
+
+      render() {
+        const { format = 24, timezone } = this.props;
+        const timeString = this.getFormattedTime();
+        
+        let zoneLabel = 'Local';
+        if (timezone !== undefined) {
+          const sign = timezone >= 0 ? '+' : '';
+          zoneLabel = `UTC${sign}${timezone}`;
+        }
+        
+        return (
+          <div style={{
+            backgroundColor: '#0f0f23',
+            borderRadius: '20px',
+            padding: '40px 60px',
+            textAlign: 'center',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+          }}>
+            <div style={{
+              fontSize: '48px',
+              fontWeight: 'bold',
+              color: '#00d9ff',
+              fontFamily: 'monospace',
+              letterSpacing: '3px'
+            }}>
+              {timeString}
+            </div>
+            <div style={{
+              marginTop: '10px',
+              fontSize: '14px',
+              color: '#888',
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '15px'
+            }}>
+              <span style={{ background: '#1a1a3a', padding: '4px 12px', borderRadius: '20px' }}>
+                {format === 24 ? '24-hour' : '12-hour'}
+              </span>
+              <span style={{ background: '#1a1a3a', padding: '4px 12px', borderRadius: '20px' }}>
+                {zoneLabel}
+              </span>
+            </div>
+          </div>
+        );
+      }
+    }
+
+    // ========== МЕНЯЙТЕ ЗНАЧЕНИЯ ЗДЕСЬ ==========
+    // format: 24 или 12
+    // timezone: от -12 до +14 (целое число) или undefined для Local
+    
+    ReactDOM.render(
+      <Clock format={24} timezone={3} />,
+      //        ↑           ↑
+      //   24 или 12    -12...14 или undefined
+      document.getElementById('root')
+    );
+  </script>
+</body>
+</html>
